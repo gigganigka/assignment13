@@ -13,7 +13,7 @@ public sealed class DataLevelController : MonoBehaviour
     Health health;
     EnemyBrain2D[] enemies;
     Boss boss;
-    Sprite ground;
+    CampaignScenery scenery;
     Material unlit;
     bool completing;
     SpriteRenderer exitVisual;
@@ -34,8 +34,6 @@ public sealed class DataLevelController : MonoBehaviour
         Shader shader=Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
         if (shader==null) shader=Shader.Find("Sprites/Default");
         if (shader!=null) unlit=new Material(shader);
-        Sprite source=MobileSprites.Load("Mobile/Ground");
-        ground=Sprite.Create(source.texture,source.rect,new Vector2(0.5f,0.5f),source.pixelsPerUnit,0,SpriteMeshType.FullRect);
         bool resume=d.hasCheckpoint && d.collectedCoins.Length==Level.coins.Length &&
                     d.collectedHearts.Length==Level.hearts.Length && d.enemyHp.Length==Level.enemies.Length+(Level.hasBoss?1:0) && d.enemyX.Length==d.enemyHp.Length && d.enemyY.Length==d.enemyHp.Length;
         if (!resume)
@@ -59,6 +57,8 @@ public sealed class DataLevelController : MonoBehaviour
         hero.GetComponent<Rigidbody2D>().linearVelocity=new Vector2(0,d.playerVelocityY);
         Camera camera=Camera.main;
         if(camera!=null) { CameraFollow follow=camera.GetComponent<CameraFollow>(); if(follow!=null) camera.transform.position=hero.transform.position+follow.offset; }
+        scenery=gameObject.AddComponent<CampaignScenery>();
+        scenery.Initialize(camera);
         TimeLeft=d.timeLeft;
         foreach(LevelData.Surface surface in Level.surfaces) MakeSurface(surface);
         for(int i=0;i<Level.coins.Length;i++) if(d.collectedCoins[i]==0) MakePickup(Level.coins[i],i,false);
@@ -151,11 +151,7 @@ public sealed class DataLevelController : MonoBehaviour
         GameObject go=new GameObject(surface.oneWay?"Floating platform":"Ground");
         go.transform.SetParent(transform); go.transform.position=surface.center; go.layer=6;
         BoxCollider2D box=go.AddComponent<BoxCollider2D>(); box.size=surface.size;
-        GameObject art=new GameObject("Tiles"); art.transform.SetParent(go.transform,false);
-        SpriteRenderer r=art.AddComponent<SpriteRenderer>(); r.sprite=ground; r.sortingOrder=0;
-        if(unlit!=null) r.sharedMaterial=unlit;
-        float scale=0.6f/ground.bounds.size.x;
-        art.transform.localScale=Vector3.one*scale; r.drawMode=SpriteDrawMode.Tiled; r.size=surface.size/scale;
+        scenery.Surface(go.transform,surface);
         if(surface.oneWay) go.AddComponent<OneWayPlatform>();
     }
     void MakePickup(Vector2 position,int index,bool heart)
@@ -192,7 +188,6 @@ public sealed class DataLevelController : MonoBehaviour
     void OnDestroy()
     {
         if(Instance==this) Instance=null;
-        if(ground!=null) Destroy(ground);
         if(unlit!=null) Destroy(unlit);
     }
 }

@@ -40,6 +40,7 @@ public class PatrolEnemy : Hazard, IDamageable
     {
         hp -= damage;
         Sfx.Play(hp <= 0 ? SoundEvent.EnemyDeath : SoundEvent.EnemyHit);
+        JuiceSystem.Impact(sr,hp<=0,hp<=0);
         if (hp <= 0) Destroy(gameObject);
     }
 }

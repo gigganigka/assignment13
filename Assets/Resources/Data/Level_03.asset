@@ -55,7 +55,7 @@ MonoBehaviour:
     - {x: 13.0, y: 0.16}
   hazardSize: {x: 1.2, y: 0.3}
   hasBoss: 1
-  bossPosition: {x: 28.0, y: 1.5}
-  bossSize: {x: 2.4, y: 3.0}
+  bossPosition: {x: 28.0, y: 1.15}
+  bossSize: {x: 2.4, y: 2.3}
   checkpointMin: {x: -2.0, y: -5}
   checkpointMax: {x: 36.0, y: 9.1}

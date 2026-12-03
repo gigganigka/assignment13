@@ -111,6 +111,22 @@ public sealed class SoundPass : MonoBehaviour
             if (t >= 1f && targetGain[i] == 0f && music[i].isPlaying) music[i].Stop();
         }
     }
+    // Called only after a real tap on the loaded Web page. Keep saved mute
+    // preferences and current playback positions; recover only stopped loops.
+    public void ResumeFromGesture()
+    {
+        if(!started || Bank==null || voices==null) return;
+        AudioListener.pause=false;ApplyVolumes();
+        for(int i=0;i<2;i++)
+        {
+            if(targetGain[i]<=0f || music[i].clip==null || music[i].isPlaying)continue;
+            music[i].Play();
+#if UNITY_WEBGL && !UNITY_EDITOR
+            webLowpass[i].Play();webLowpass[i].time=music[i].time;
+#endif
+        }
+        Play(SoundEvent.UIClick);
+    }
     public void ApplyVolumes()
     {
         // Unity requires SetFloat in Start or later, rather than Awake.

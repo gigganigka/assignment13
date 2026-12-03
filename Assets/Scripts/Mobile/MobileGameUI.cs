@@ -25,7 +25,10 @@ public sealed partial class MobileGameUI : MonoBehaviour
     Health health;
     Image[] hearts;
     TMP_Text healthLabel;
-    bool ready;
+    bool ready, building;
+    Transform buildRoot;
+    GameObject interfaceRoot;
+    public bool IsReady => ready && interfaceRoot!=null && interfaceRoot.activeInHierarchy;
     GameObject menuCard, settingsCard;
     TMP_Text settingsHealth, settingsRate, settingsHazards, settingsEnemies;
 
@@ -51,7 +54,7 @@ public sealed partial class MobileGameUI : MonoBehaviour
     static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         if (mode != LoadSceneMode.Single || !IsGameScene(scene.name)) return;
-        Time.timeScale = 1f;
+        JuiceClock.ResetScene();
         AudioListener.pause = false;
         Application.targetFrameRate = 60;
         Install(scene);
@@ -75,31 +78,32 @@ public sealed partial class MobileGameUI : MonoBehaviour
             SceneManager.MoveGameObjectToScene(go, scene);
             ui = go.AddComponent<MobileGameUI>();
         }
+        ui.gameObject.SetActive(true);
+        ui.enabled=true;
         ui.Build(scene.name);
         return ui;
     }
     public void Build(string sceneName)
     {
-        ready = false;
+        if(building) return;
+        building=true;
+        GameObject staged=null;
+        // Keep the previous interface until its replacement is fully constructed.
+        GameObject[] previous=new GameObject[transform.childCount];
+        for(int i=0;i<previous.Length;i++)previous[i]=transform.GetChild(i).gameObject;
+        Canvas[] legacy=FindObjectsByType<Canvas>(FindObjectsInactive.Include,FindObjectsSortMode.None);
+        try
+        {
         Instance = this;
         IsPaused = IsDead = false;
         player = FindFirstObjectByType<PlayerController>();
         health = player != null ? player.GetComponent<Health>() : null;
         if (player != null && player.GetComponent<PlayerAppearance>() == null)
             player.gameObject.AddComponent<PlayerAppearance>();
-        // Keep the uploaded interface as inactive reference material. It must not
-        // intercept touches or create a second set of virtual-gamepad controls.
-        foreach (Canvas old in FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-            if (!old.transform.IsChildOf(transform) && old.renderMode != RenderMode.WorldSpace)
-                old.gameObject.SetActive(false);
-        for (int i = transform.childCount - 1; i >= 0; i--)
-        {
-            GameObject child = transform.GetChild(i).gameObject;
-            child.SetActive(false);
-            if (Application.isPlaying) Destroy(child); else DestroyImmediate(child);
-        }
+        staged=new GameObject("InterfaceRoot");staged.transform.SetParent(transform,false);staged.SetActive(false);
+        buildRoot=staged.transform;
         ConfigureEventSystem();
-        RectTransform canvas = Rect("MobileCanvas", transform);
+        RectTransform canvas = Rect("MobileCanvas", buildRoot);
         Canvas cv = canvas.gameObject.AddComponent<Canvas>();
         cv.renderMode = RenderMode.ScreenSpaceOverlay;
         cv.sortingOrder = 100;
@@ -125,7 +129,24 @@ public sealed partial class MobileGameUI : MonoBehaviour
                 Place(campaignStatus.rectTransform,new Vector2(0.5f,1),new Vector2(0,-190),new Vector2(1050,60));
             }
         }
-        ready = true;
+        BuildJuiceDiagnostics(sceneName);
+        foreach(Canvas old in legacy)
+            if(old!=null && !old.transform.IsChildOf(transform) && !transform.IsChildOf(old.transform) && old.renderMode!=RenderMode.WorldSpace)
+                old.gameObject.SetActive(false);
+        foreach(GameObject old in previous)
+        {
+            old.SetActive(false);
+            if(Application.isPlaying)Destroy(old);else DestroyImmediate(old);
+        }
+        interfaceRoot=staged;staged.SetActive(true);ready=true;
+        Canvas.ForceUpdateCanvases();
+        }
+        catch
+        {
+            if(staged!=null){if(Application.isPlaying)Destroy(staged);else DestroyImmediate(staged);}
+            ready=false;throw;
+        }
+        finally { buildRoot=null;building=false; }
     }
     static void ConfigureEventSystem()
     {
@@ -143,6 +164,7 @@ public sealed partial class MobileGameUI : MonoBehaviour
     }
     void BuildBackground(Transform canvas)
     {
+        if(Application.isPlaying && gameObject.scene.name==SceneNames.Win) { Transform world=WorldBackgroundCanvas();if(world!=null)canvas=world; }
         Image sky = Box("Sky", canvas, new Color(0.76f, 0.90f, 0.87f));
         Stretch(sky.rectTransform);
         sky.sprite = MobileSprites.Load("Mobile/Sky");
@@ -307,7 +329,7 @@ public sealed partial class MobileGameUI : MonoBehaviour
         resumeButton.gameObject.SetActive(true);
         modal.SetActive(paused);
         if (controls != null) controls.SetActive(!paused);
-        Time.timeScale = paused ? 0f : 1f;
+        JuiceClock.Pause(paused);
         AudioListener.pause = false;
         SoundPass.Ensure(); SoundPass.Instance.SetPaused(paused);
         EventSystem.current?.SetSelectedGameObject(null);
@@ -322,7 +344,7 @@ public sealed partial class MobileGameUI : MonoBehaviour
         resumeButton.gameObject.SetActive(false);
         controls.SetActive(false);
         modal.SetActive(true);
-        Time.timeScale = 0f;
+        JuiceClock.Pause(true);
         AudioListener.pause = false;
         SoundPass.Ensure(); SoundPass.Instance.SetPaused(true);
     }
@@ -351,7 +373,7 @@ public sealed partial class MobileGameUI : MonoBehaviour
     {
         if (Instance != this) return;
         Instance = null;
-        Time.timeScale = 1f;
+        JuiceClock.ResetScene();
         AudioListener.pause = false;
     }
     public void ShowQuitNotice()
@@ -362,7 +384,7 @@ public sealed partial class MobileGameUI : MonoBehaviour
     public void Restart() { if(SceneManager.GetActiveScene().name==SceneNames.Campaign) RunFlow.Restart(); else Load(SceneManager.GetActiveScene().name); }
     static void Load(string scene)
     {
-        Time.timeScale = 1f;
+        JuiceClock.ResetScene();
         AudioListener.pause = false;
         GameScenes.Load(scene);
     }
@@ -402,7 +424,7 @@ public sealed partial class MobileGameUI : MonoBehaviour
         label.fontStyle = FontStyles.Bold;
         label.raycastTarget = false;
         label.enableAutoSizing = true;
-        label.fontSizeMin = 36;
+        label.fontSizeMin = Mathf.Min(28f,size);
         label.fontSizeMax = size;
         label.textWrappingMode = TextWrappingModes.Normal;
         label.overflowMode = TextOverflowModes.Overflow;

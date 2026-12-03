@@ -1,0 +1,10 @@
+COINBOUND — SCENERY FIX 2
+
+1. Распакуй ZIP в новую папку.
+2. В Unity Hub нажми Add > Add project from disk.
+3. Выбери Coinbound_Assignment13_SceneryFix2 — внутри должны быть Assets, Packages, ProjectSettings.
+4. Открой Unity 6000.6.2f1, дождись импорта, открой Assets/mainmenu.unity и нажми Play.
+
+В этой версии: фон с облаками, трава/коричневый грунт, каменные платформы, исходные пропорции босса.
+При загрузке уровня в Console появится COINBOUND SCENERY FIX 2 — так можно проверить, что открыт обновлённый проект.
+Прогресс сохраняется как раньше. Старую папку проекта удалять не нужно.

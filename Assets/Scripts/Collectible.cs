@@ -12,6 +12,7 @@ public class Collectible : MonoBehaviour
         collected = true;
         if (LevelManager.Instance != null) LevelManager.Instance.AddCoin();
         Sfx.Play(SoundEvent.Pickup);
+        JuiceSystem.Emit(JuiceEvent.Pickup,transform.position);
         Destroy(gameObject);
     }
 }

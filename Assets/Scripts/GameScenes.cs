@@ -8,7 +8,7 @@ public static class GameScenes
     {
         if (saveProgress && Application.isPlaying) RunFlow.SaveCurrent();
         LegacyHealthCarry.BeforeLoad(scene);
-        Time.timeScale = 1f;
+        JuiceClock.ResetScene();
         AudioListener.pause = false;
         try
         {

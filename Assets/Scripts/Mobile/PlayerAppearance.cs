@@ -17,7 +17,9 @@ public sealed class PlayerAppearance : MonoBehaviour
         visual.color = Color.white;
         Shader shader = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
         if (shader == null) shader = Shader.Find("Sprites/Default");
-        if (shader != null) { skinMaterial = new Material(shader); visual.sharedMaterial = skinMaterial; }
+        if(JuiceSystem.Tuning != null && JuiceSystem.Tuning.flashMaterial != null) visual.sharedMaterial=JuiceSystem.Tuning.flashMaterial;
+        else if (shader != null) { skinMaterial = new Material(shader); visual.sharedMaterial = skinMaterial; }
+        JuiceFlash.Ensure(visual);
         idle = MobileSprites.Load("Mobile/ExplorerIdle");
         run = MobileSprites.Load("Mobile/ExplorerRun");
         Apply();

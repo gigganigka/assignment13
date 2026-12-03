@@ -46,7 +46,7 @@ public class MainMenu : MonoBehaviour
         if (hazardsToggle != null) GameSettings.hazardsEnabled = hazardsToggle.isOn;
         if (enemiesToggle != null) GameSettings.enemiesEnabled = enemiesToggle.isOn;
 
-        Time.timeScale = 1f;   // если пришли с экрана смерти, где была пауза
+        JuiceClock.ResetScene();   // если пришли с экрана смерти, где была пауза
         RunFlow.Continue();
     }
 

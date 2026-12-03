@@ -17,7 +17,9 @@ public static class EnemySpawner2D
         renderer.sortingOrder = 5;
         Shader shader = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
         if (shader == null) shader = Shader.Find("Sprites/Default");
-        if (shader != null)
+        if (JuiceSystem.Tuning != null && JuiceSystem.Tuning.flashMaterial != null)
+            renderer.sharedMaterial=JuiceSystem.Tuning.flashMaterial;
+        else if (shader != null)
         {
             Material material = new Material(shader);
             renderer.sharedMaterial = material;
@@ -51,6 +53,7 @@ public static class EnemySpawner2D
             points[i].position = position + Vector2.right * radius * (i == 0 ? -1 : 1);
         }
         brain.SetWaypoints(points);
+        go.AddComponent<JuiceFlash>();
         go.SetActive(true);
         return brain;
     }

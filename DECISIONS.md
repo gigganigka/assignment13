@@ -28,3 +28,21 @@
 - Kept the existing linear JSON volume fields for compatibility and converted only at the mixer boundary with Log10 × 20. Added touch sliders and an independent PauseDuck bus so the Paused snapshot does not override saved music gain. The first offline boundary test examined full-amplitude high-frequency samples rather than just the splice; corrected it to inspect the first/last millisecond while retaining strict endpoint/DC/headroom checks.
 - Source review found that Unity Web does not support native mixer lowpass effects. Added synchronized filtered copies of the same compositions for Web pause, while Windows/native iOS use the real Paused snapshot. The native mixer serialization was checked against Unity's sample type information; Unity import still must be verified.
 - Offline asset/signal/source checks were performed; no Unity, iPhone, mixer screenshot or narrated game recording is available here. Device evidence, the student's final mix decisions and spoken explanation must be recorded honestly; commits use today's actual date.
+
+## Assignment 13 — 2026-12-03
+
+- Asked Codex to implement the Juice Pass criteria using Assignment 12 as the baseline. Chose short mint/gold/orange bursts for hit, pickup, death, landing, win, jump, heal and level arrival; all counts/timing/materials live in a ScriptableObject. Actual phone tuning remains pending.
+- Replaced separate global timeScale writes with one clock and a testable state machine: manual pause/background suspension outrank a capped realtime hit stop. Source review found a held joystick drag would be discarded while timeScale was zero; preserved held input through cosmetic freeze while hard pause/death still reset it.
+- Built an actual Sprite Unlit Shader Graph with an independent alpha path, shared actor material and per-renderer property block. Chose a bounded eight-voice particle budget, separate cosmetic RNG and a small camera offset removed before follow to avoid material growth, gameplay-RNG changes and drift.
+- Found the opaque win-screen overlay would hide world particles. Moved only its background into a camera canvas below world effects, leaving the victory card and touch controls in the overlay canvas. Kept bloom quarter-resolution/HQ off and modest color/vignette settings; final visibility and 30+ FPS are not claimed until a real device test.
+- Added a touch FX switch, measured FPS counter, Unity shader/time checks, Development Web Profiler export and recording guide. Offline syntax/asset/graph checks were run; Unity shader compilation, real iPhone FPS, connected Profiler and the student's English video still need honest evidence. Today's commits are not backdated.
+
+
+## Scenery and startup follow-up — 2026-12-03
+
+User confirmed the game starts and asked for a visible floor/background. Found Mobile/Ground was a cyan placeholder and data-level cleanup removed the original scenery. Reused the existing grass/soil/stone pixel tiles in Resources/Scenery with explicit unlit material references and added bounded camera-relative gradient/cloud/hill meshes under the campaign root. Collider dimensions, jumps, save fields and HP carry-over were preserved. Retained transactional UI startup, default menu routing and a second Web audio-unlock gesture. Unity Remote audio remains on the computer. Offline syntax, asset, viewport and JavaScript checks do not replace Unity shader/device validation; no runtime or FPS evidence is fabricated.
+
+
+## Scenery Fix 2 — 2026-12-03
+
+User reported the background/floor still appeared blank and requested the old boss presentation. Replaced the custom mesh/shader scenery with ordinary SpriteRenderers and a ScriptableObject directly referencing the shipped URP Sprite-Unlit material. Corrected the original Mobile/Ground placeholder itself while retaining its GUID/sub-sprite identity; reused existing cloud, grass, soil and stone art. Added idempotent background initialization for campaign and all original gameplay/boss scenes, plus imported-asset and live-camera checks in the Editor. Restored the campaign boss's original 24:23 aspect and ground-aligned height; source boss scene/art/attacks/stats stay unchanged. The archive uses a distinct SceneryFix2 root folder. Offline checks cannot prove rendering; actual Unity/phone validation is explicitly pending.

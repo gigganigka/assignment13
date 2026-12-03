@@ -170,6 +170,7 @@ public abstract class EnemyBrain2D : MonoBehaviour, IDamageable
         hitPoints -= amount;
         flashUntil = Time.time + hitFlashTime;
         Sfx.Play(hitPoints <= 0 ? SoundEvent.EnemyDeath : SoundEvent.EnemyHit);
+        JuiceSystem.Impact(visual,hitPoints<=0,hitPoints<=0);
         if (hitPoints <= 0) Destroy(gameObject);
     }
     public void SetStateLabel(TMP_Text label) { stateLabel = label; }

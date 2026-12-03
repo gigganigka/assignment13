@@ -17,7 +17,8 @@ public class PlayerController : MonoBehaviour
     float keyboardMove, touchMove;
     bool keyboardDirectionHeld;
     bool touchActive;
-    bool isGrounded;
+    bool isGrounded, wasGrounded;
+    float airTime, lowestAirVelocity;
     bool CanAct => isActiveAndEnabled && Time.timeScale > 0f &&
                    (health == null || health.CurrentHp > 0);
     float Move
@@ -48,6 +49,7 @@ public class PlayerController : MonoBehaviour
     {
         PollPhysicalInput();
         CheckGround();
+        TrackLanding();
         float move = CanAct ? Move : 0f;
         if (sr != null && Mathf.Abs(move) > 0.1f) sr.flipX = move < 0f;
         if (anim != null && anim.runtimeAnimatorController != null)
@@ -61,6 +63,23 @@ public class PlayerController : MonoBehaviour
         // Passing upward through a one-way platform must not count as landing.
         isGrounded = rb != null && rb.linearVelocity.y <= GameCatalog.Current.player.groundedVelocityLimit && groundCheck != null &&
             Physics2D.OverlapCircle(groundCheck.position, groundRadius, groundLayer) != null;
+    }
+    void TrackLanding()
+    {
+        if(!CanAct || rb==null) return;
+        if(!isGrounded)
+        {
+            airTime+=Time.deltaTime;
+            lowestAirVelocity=Mathf.Min(lowestAirVelocity,rb.linearVelocity.y);
+        }
+        else
+        {
+            JuiceTuning fx=JuiceSystem.Tuning;
+            if(!wasGrounded && fx!=null && airTime>=fx.landingMinAirTime && lowestAirVelocity<=-fx.landingMinFallSpeed)
+                JuiceSystem.Emit(JuiceEvent.Landing,groundCheck!=null?groundCheck.position:transform.position);
+            airTime=0;lowestAirVelocity=0;
+        }
+        wasGrounded=isGrounded;
     }
     void FixedUpdate()
     {
@@ -90,8 +109,11 @@ public class PlayerController : MonoBehaviour
     public void OnJump(InputValue value) { }
     public void SetTouchMove(float value, bool active)
     {
-        touchMove = CanAct ? Mathf.Clamp(value, -1f, 1f) : 0f;
-        touchActive = active && CanAct;
+        // A 50 ms hit stop must not discard a held thumb's input.
+        bool accept=isActiveAndEnabled && (health==null || health.CurrentHp>0) &&
+                    (JuiceClock.Instance==null || !JuiceClock.Instance.Blocked);
+        touchMove = accept ? Mathf.Clamp(value, -1f, 1f) : 0f;
+        touchActive = active && accept;
     }
     public void TryJump()
     {
@@ -100,6 +122,7 @@ public class PlayerController : MonoBehaviour
         if (!isGrounded) return;
         rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
         Sfx.Play(SoundEvent.Jump);
+        JuiceSystem.Emit(JuiceEvent.Jump,groundCheck!=null?groundCheck.position:transform.position);
     }
     public void ResetInput()
     {

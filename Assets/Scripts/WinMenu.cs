@@ -6,7 +6,7 @@ public class WinMenu : MonoBehaviour
 {
     public void BackToMenu()
     {
-        Time.timeScale = 1f;
+        JuiceClock.ResetScene();
         GameScenes.Load(SceneNames.MainMenu);
     }
 }

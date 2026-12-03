@@ -14,7 +14,7 @@ public class DeathScreen : MonoBehaviour
     void Awake()
     {
         Instance = this;
-        Time.timeScale = 1f;              // на всякий случай: новая сцена всегда идёт с обычной скоростью
+        JuiceClock.ResetScene();              // на всякий случай: новая сцена всегда идёт с обычной скоростью
         if (panel != null) panel.SetActive(false);
     }
 
@@ -23,13 +23,13 @@ public class DeathScreen : MonoBehaviour
         if (panel != null) panel.SetActive(true);
         if (mobileControls != null) mobileControls.SetActive(false);
         SoundPass.Ensure(); SoundPass.Instance.SetPaused(true);
-        Time.timeScale = 0f;              // пауза: враги и шары замирают
+        JuiceClock.Pause(true);              // пауза: враги и шары замирают
     }
 
     // Кнопка RESTART
     public void Restart()
     {
-        Time.timeScale = 1f;              // ВАЖНО вернуть, иначе следующая сцена будет на паузе
+        JuiceClock.ResetScene();              // ВАЖНО вернуть, иначе следующая сцена будет на паузе
         if(SceneManager.GetActiveScene().name==SceneNames.Campaign) RunFlow.Restart();
         else GameScenes.Load(SceneManager.GetActiveScene().name);
     }
@@ -37,7 +37,7 @@ public class DeathScreen : MonoBehaviour
     // Кнопка MAIN MENU
     public void ToMainMenu()
     {
-        Time.timeScale = 1f;
+        JuiceClock.ResetScene();
         GameScenes.Load(SceneNames.MainMenu);
     }
 }

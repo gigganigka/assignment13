@@ -35,6 +35,7 @@ public class Health : MonoBehaviour
         CurrentHp = Mathf.Max(0,CurrentHp-amount);
         RememberHealth();
         Sfx.Play(SoundEvent.Hit);
+        if(CurrentHp>0) JuiceSystem.Impact(sr,false,true);
         if (CurrentHp <= 0) { Die(); return; }
         StartCoroutine(InvincibilityRoutine());
     }
@@ -51,6 +52,7 @@ public class Health : MonoBehaviour
     {
         if (dead) return;
         dead = true;
+        JuiceSystem.Impact(sr,true,true);
         SoundPass.Ensure(); SoundPass.Instance.PlayerDied();
         CurrentHp = 0;
         RememberHealth();

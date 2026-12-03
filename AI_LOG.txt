@@ -54,3 +54,13 @@ Codex added direct Input System keyboard/gamepad polling while retaining touch
 controls, removed duplicate physical-action callbacks, normalized a legacy vector
 composite and added a Unity editor input diagnostic. Offline source/data checks
 passed; actual Unity keyboard input was not executed here.
+
+
+## Scenery and startup follow-up — 2026-12-03
+
+User confirmed the game starts and asked for a visible floor/background. Found Mobile/Ground was a cyan placeholder and data-level cleanup removed the original scenery. Reused the existing grass/soil/stone pixel tiles in Resources/Scenery with explicit unlit material references and added bounded camera-relative gradient/cloud/hill meshes under the campaign root. Collider dimensions, jumps, save fields and HP carry-over were preserved. Retained transactional UI startup, default menu routing and a second Web audio-unlock gesture. Unity Remote audio remains on the computer. Offline syntax, asset, viewport and JavaScript checks do not replace Unity shader/device validation; no runtime or FPS evidence is fabricated.
+
+
+## Scenery Fix 2 — 2026-12-03
+
+User reported the background/floor still appeared blank and requested the old boss presentation. Replaced the custom mesh/shader scenery with ordinary SpriteRenderers and a ScriptableObject directly referencing the shipped URP Sprite-Unlit material. Corrected the original Mobile/Ground placeholder itself while retaining its GUID/sub-sprite identity; reused existing cloud, grass, soil and stone art. Added idempotent background initialization for campaign and all original gameplay/boss scenes, plus imported-asset and live-camera checks in the Editor. Restored the campaign boss's original 24:23 aspect and ground-aligned height; source boss scene/art/attacks/stats stay unchanged. The archive uses a distinct SceneryFix2 root folder. Offline checks cannot prove rendering; actual Unity/phone validation is explicitly pending.

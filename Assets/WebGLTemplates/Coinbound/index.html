@@ -18,6 +18,7 @@ h1{color:#ffca63;font-size:clamp(32px,7vw,64px);margin:0 0 14px}p{max-width:36em
 <div id="stage"><canvas id="unity-canvas" tabindex="0"></canvas></div>
 <div id="gate"><div><h1>COINBOUND</h1><p id="status">Rotate your phone to landscape. Tap Play to load the game.</p><button id="play">PLAY</button><progress id="progress" value="0" max="1" hidden></progress></div></div>
 <div id="rotate"><div><h1>Rotate your phone</h1><p>Coinbound is played in landscape mode.</p></div></div>
+<script src="audio-unlock.js"></script>
 <script>
 const play=document.getElementById('play'),status=document.getElementById('status'),progress=document.getElementById('progress'),canvas=document.getElementById('unity-canvas');
 function failure(message){status.textContent=String(message);progress.hidden=true;play.textContent='RELOAD';play.disabled=false;play.onclick=()=>location.reload();}
@@ -30,7 +31,17 @@ play.onclick=()=>{
   streamingAssetsUrl:'StreamingAssets',companyName:'StudentProject',productName:'Coinbound',productVersion:'0.1.0',
   devicePixelRatio:Math.min(window.devicePixelRatio||1,2)
  },value=>{progress.value=value;}).then(instance=>{
-  window.coinbound=instance;document.getElementById('gate').style.display='none';canvas.focus();
+  window.coinbound=instance;
+  progress.hidden=true;play.hidden=false;play.disabled=false;
+  status.textContent='Ready. Tap Start to enter the game with sound.';
+  play.textContent='START WITH SOUND';
+  play.onclick=()=>{
+   // Loading is asynchronous: the original PLAY gesture has already expired.
+   // This second, genuine gesture occurs after Unity's AudioContext exists.
+   window.CoinboundAudio.resume();
+   instance.SendMessage('SoundPass','ResumeFromGesture');
+   document.getElementById('gate').style.display='none';canvas.focus();
+  };
  }).catch(error=>{play.hidden=false;failure(error);});
  document.body.appendChild(loader);
 };

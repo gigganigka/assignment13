@@ -1,26 +1,74 @@
-# COINBOUND — Assignment 12: Sound Pass
+# COINBOUND — Assignment 13: Juice Pass
 
-Unity **6000.6.2f1** · Windows keyboard + phone touch controls · Web export for iPhone Safari.
-Based on the playable Assignment 11 project: three ScriptableObject levels, enemy AI, JSON saves, persistent remaining HP, the higher jump and direct keyboard controls are retained.
+Unity **6000.6.2f1 / URP 17.6.0**. Continues the complete [Assignment 12](https://github.com/gigganigka/assignment12) project, including sound, data-driven levels, JSON saves, keyboard/touch controls, jump fixes and remaining HP across levels.
 
 ## Open and play
 
-1. Extract the whole project. In Unity Hub add the folder containing `Assets`, `Packages` and `ProjectSettings`.
-2. Open with **6000.6.2f1**, wait for packages/import, then open `Assets/mainmenu.unity` and press Play.
-3. Select **NEW RUN** (or CONTINUE for an existing save). A/D or arrows move, Space/W/Up jump, X shoots. Click the Game view before using a keyboard. On a phone use MOVE/JUMP/FIRE.
-4. Run **Tools > Assignment 12 > 1. Check Audio Assets and Save**; in Play Mode run **3. Audit Live Audio Routing**. `Sound Audition` is for inspecting individual clips, not gameplay proof.
-5. For Windows/Safari build instructions, real-device tests and submission: [START_RU](Docs/Assignment12/START_RU.md). The project ZIP excludes Library, Temp and builds.
+Scenery Fix 2: visible grass/brown soil, stone platforms and an existing cloudy pixel-sky sprite, rendered with the standard URP Sprite-Unlit material. Extract and open the new Coinbound_Assignment13_SceneryFix2 folder. Boss proportions match the original scene; attacks and arena geometry are preserved. See [scenery and startup notes](Docs/SCENERY_AND_STARTUP.md). The level layout, jump balance and saved progress remain compatible. Unity Remote plays game sound on the computer; use a Web build in Safari to check sound on the iPhone itself.
 
-## Sound implementation
+1. Extract the complete ZIP and add the folder containing Assets, Packages and ProjectSettings in Unity Hub. Let Unity restore packages and import Shader Graph.
+2. Open `Assets/mainmenu.unity`, press Play and NEW RUN. A/D or arrows move; Space/W/Up jump; X shoots. On iPhone use MOVE, JUMP and FIRE. Click the Game view before using the keyboard.
+3. Run **Tools > Assignment 13 > 1. Check Juice Assets and Time Safety**. In Play Mode run **4. Audit Live Juice**. Open the actual graph/profile using menu items 2 and 3.
+4. The measured FPS strip and **FX: ON/OFF** button are touch accessible. This switch changes all Assignment 13 visual effects together, including particles, flash, shake, hit stop and the Volume. It preserves audio, level data, HP and saves. There is no automatic downgrade that silently turns effects off.
 
-- **19 events**: jump, player hit, coin, heal, player shot, each of three enemy wind-ups, both boss wind-ups, enemy shot, strike, enemy hit/death, player death, UI click, win, lose and level clear.
-- `SoundBank.asset` holds clip references, gains, variation flags, mixer groups, snapshots, crossfade duration and music. Audio balance is editable data.
-- `Coinbound.mixer`: Master → Music → PauseDuck, and Master → SFX. Every audible source is routed. Master has −3 dB headroom. Two persistent sources crossfade for one second using unscaled time; the same level track keeps its playback position across level loads/restarts. Legacy Music components stop their old source and delegate to SoundPass.
-- Music and SFX **touch sliders** in Settings store linear 0–1 values in last week's `save.json`; mixer gain uses `20 * Log10(value)`. 0 = −80 dB/mute, 0.5 ≈ −6.02 dB, 1 = 0 dB. Existing saves remain compatible; Reset Progress preserves both settings.
-- `Paused` snapshot lowers the independent music PauseDuck bus by **12 dB** and its lowpass cutoff to **1600 Hz** over 0.25 seconds. `Normal` restores 0 dB/22000 Hz. The MusicDb user setting is independent, so moving a slider does not defeat ducking. The mixer uses unscaled time and music remains audible while gameplay is frozen.
-- Web supports mixer gain but not native mixer effects. Web builds blend synchronized prefiltered copies of the two compositions during pause and interpolate PauseDuckDb. Native Windows/iOS and the Editor use the real snapshot filter. This fallback needs listening on the actual Safari build.
-- Repeated short cues vary pitch **0.92–1.08**; warning patterns and outcome jingles keep stable pitch. A bounded pool of 16 SFX voices permits overlapping cues. Warnings fire once on state entry before the attack delay, not every Update. Warnings are intentionally louder than shots; the final mix still needs an ears test.
-- Death and lose are separate cues; lose follows death after 0.45 seconds of realtime. A scene change cancels that delayed cue. Winning the campaign triggers Win; ordinary level exits trigger LevelClear.
+## Implemented criteria
+
+| Criterion | Implementation | Where |
+| --- | --- | --- |
+| 5+ particle events | Hit, pickup, death, landing, win, jump, heal and next-level arrival | JuiceSystem + real gameplay hooks |
+| Short fading bursts | 6–28 particles per event, 0.20–0.45 s lifetime, size/alpha decay | JuiceTuning.asset; Particle System modules |
+| Used Shader Graph | Sprite Unlit graph: sprite texture × sprite tint, Lerp to white using _FlashAmount, original alpha bypasses flash | HitFlash.shadergraph → HitFlash.mat → player/enemies/boss |
+| No new material on each hit | Shared graph material and one cached MaterialPropertyBlock per actor | JuiceFlash.cs |
+| URP Volume | Bloom threshold 1.2/intensity 0.35, quarter resolution, HQ off; contrast +10/saturation +7; vignette 0.16 | JuiceVolumeProfile.asset |
+| Strong-hit shake | 0.065 world units over 0.18 s, decaying offset after camera follow | JuiceCameraShake.cs |
+| Hit stop | 0.05 s real-time expiry, capped 0.06 s; manual pause/background suspension outrank it | JuiceClock + HitStopState |
+| Comparison | One switch, visible ON/OFF label, deterministic first Patroller for two matched real takes | Assignment13UI; video guide |
+| FPS evidence support | Actual frames / unscaled elapsed time, refreshed twice a second | JuiceFpsCounter.cs |
+| Profiler support | Development Web build with ConnectWithProfiler for the Windows + iPhone workflow | Tools > Assignment 13 > 5 |
+
+Effects use a mint/gold/soft orange palette matching Coinbound. Coins/hearts/jumps do not trigger camera shake or hit stop. Strong feedback belongs to player damage, enemy defeats and boss impacts. A maximum of eight reusable particle systems holds at most 256 live particles; when saturated, a cosmetic burst is dropped instead of allocating another system. Standard particles freeze with gameplay. Player-death particles and the final flash finish using real time so they do not remain frozen indefinitely behind the death screen.
+
+HUD and touch controls remain in a ScreenSpaceOverlay canvas: camera shake and post-processing do not move or recolor them. The win scene's background uses a separate camera canvas below particles, so the win burst is actually visible above the sky while the victory card stays in front. Warning colors and existing attack cues remain. Final readability and mix strength need testing at arm's length on the phone.
+
+## Safe time ownership
+
+`JuiceClock` is the only writer of Time.timeScale. Its pure `HitStopState` tracks manual pause, app suspension and one bounded hit stop. A realtime tick expires the stop; a new hit cannot extend it indefinitely. Pause/scene transitions/FX OFF cancel the owned stop. OnDisable cancels it without unpausing a legitimate manual pause. Focus return also preserves manual pause. No WaitForSeconds coroutine can deadlock while timeScale is zero.
+
+A held thumb remains stored through hit stop; hard pause/death still reset controls. The cosmetic particle RNG is separate from gameplay RNG. Removing shake offsets in Update and adding a fresh offset after CameraFollow.LateUpdate prevents drift. The switch clears active particles/flashes/shake and releases its owned freeze before returning to ordinary play.
+
+## Script map
+
+```mermaid
+flowchart TD
+  G[Health, pickups, landing and level events] --> J[JuiceSystem and JuiceTuning]
+  J --> P[Bounded Particle Systems]
+  J --> F[JuiceFlash and Shader Graph]
+  J --> C[Shake and JuiceClock]
+  U[Touch FX switch] --> J
+  J --> V[URP Volume]
+```
+
+- Gameplay owns HP, pickup acceptance and enemy state; it requests feedback only after an actual event. Effects do not deal damage or grant progress.
+- `JuiceSystem` owns burst reuse and Volume/camera integration. `JuiceTuning` contains editable event counts, colors, timing, materials and profile references.
+- `JuiceFlash` changes _FlashAmount through a property block. The original opacity is wired independently of the flash so transparent sprite pixels stay transparent. Sprite tint is multiplied explicitly before Lerp; target automatic tint is disabled to avoid applying tint twice.
+- `JuiceCameraShake` applies a small camera offset after follow; `JuiceClock` owns global time while `HitStopState` can be tested without touching a real save or game clock.
+- `Assignment13UI` creates the comparison control; `JuiceFpsCounter` measures actual rendering rate. Save/audio systems from Assignment 12 remain independent.
+
+## Source and asset provenance
+
+New particles are procedural Particle Systems; the particle shader and graph-generation logic were authored for this task with Codex assistance. No new downloaded textures, sound samples or VFX assets were added. `Tools/generate_juice_graph.py` reproduces the included graph; `Tools/generate_juice_assets.py` reproduces metadata/shared materials/tuning while preserving existing GUIDs. Unity's own serialization examples/source were consulted to check field layout; sample graphs, textures and subgraphs are not bundled.
+
+Existing art: [Docs/ASSET_SOURCES.md](Docs/ASSET_SOURCES.md). The existing audio/license table is retained below. AI use and actual-date decisions: [AI_LOG.md](AI_LOG.md), [DECISIONS.md](DECISIONS.md). After the real phone test, add your own measured FPS, readability changes and reasoning; do not invent prior days or device measurements.
+
+## Validation and deliverables
+
+Offline checks: [VALIDATION](Docs/Assignment13/VALIDATION.md) and [CHECK_RESULTS](Docs/Assignment13/CHECK_RESULTS.txt). Unity editor asset/shader/time checks are included but were not executed in the preparation environment. No Unity executable or phone is available here. **Source syntax and graph integrity passing does not mean Unity shader compilation, gameplay or 30+ FPS has been demonstrated.**
+
+For full submission, provide this week's repository commits and DECISIONS.md, a real phone recording instead of an APK for iPhone, a phone FPS screenshot with all effects ON, a Profiler screenshot actually receiving frames from the phone build, and a 2–3 minute MP4 with your English voice, side-by-side matched before/after, five events, shader and script map. No screenshot, recording or performance result is fabricated in this project.
+
+Windows + iPhone route and testing: [START_RU](Docs/Assignment13/START_RU.md). Video outline: [VIDEO_EN](Docs/Assignment13/VIDEO_EN.md). Profiler instructions: [PROFILER_RU](Docs/Assignment13/PROFILER_RU.md). Unity Remote/Device Simulator runs are not phone performance proof. A signed native iOS app still requires Xcode/macOS and signing; the Safari route is a Web build and should be identified as such.
+
+Technical references: [URP Shader Graph](https://docs.unity3d.com/Packages/com.unity.render-pipelines.universal@17.0/manual/ShaderGraph.html), [Unity Graphics source](https://github.com/Unity-Technologies/Graphics), [Web build settings](https://docs.unity3d.com/6000.0/Documentation/Manual/web-build-settings.html), [application profiling](https://docs.unity3d.com/6000.0/Documentation/Manual/profiler-profiling-applications.html).
 
 ## Every sound and track: source and license
 
@@ -58,37 +106,3 @@ All canonical files below are in `Assets/Resources/GameAudio/`. Every row has th
 Legacy `Assets/Audio/{jump,coin,hurt,shoot,win}.wav` are exact copies of the identically named canonical files; `boss_hit.wav` copies enemy_hit.wav and `music.wav` copies level_music.wav. They have the same generated source and CC0 dedication. Existing .meta GUIDs are kept so old scene references remain valid. There is no unknown-provenance old audio left in those files.
 
 Pre-existing art provenance: [Docs/ASSET_SOURCES.md](Docs/ASSET_SOURCES.md). No new art was added for this assignment.
-
-## Script map
-
-```mermaid
-flowchart TD
-  G[Gameplay and enemy state entry] --> S[SoundPass and SoundBank]
-  U[Settings sliders] --> J[SaveService JSON]
-  U --> S
-  J --> S
-  S --> M[AudioMixer groups and snapshots]
-  P[Pause and scene changes] --> S
-```
-
-- `PlayerController`, `Health`, pickups, `PlayerShooter` and enemy/boss states request events via `Sfx`. Sounds are consequences of actual accepted actions: blocked jumps or cooldown-rejected shots do not make a sound.
-- `SoundPass` owns lifetime, voice reuse, track selection/crossfade, pause transitions and source routing. `SoundBank` supplies the editable audio data. `Music`/`Sfx` retain compatibility with old serialized components.
-- `MobileGameUI/Assignment11UI.cs` builds sliders; `SaveService`/`SaveRepository` persist settings and progress. A linear save value is converted to dB only at the mixer boundary.
-- Web only: aligned filtered tracks reproduce pause muffling where Unity's native lowpass effect is unavailable. The same saved mixer gains still apply.
-
-## Validation and submission status
-
-Offline checks are recorded in [VALIDATION](Docs/Assignment12/VALIDATION.md). Run `python Tools/verify_assignment12.py` (NumPy) and the three existing verification scripts. Optional C# syntax parsing requires `tree-sitter` and `tree-sitter-c-sharp`. These checks do **not** compile against Unity or run the game.
-
-**Unity is unavailable in the preparation environment. Unity import/semantic compilation, listening, real iPhone play/relaunch, an actual mixer screenshot and the student's spoken video are pending. No APK/IPA, Web build, screenshot or proof video is represented as produced.** The ZIP contains a complete source project, not a tested executable build.
-
-Submit a separate Assignment 12 repository link with current-week commits and DECISIONS.md; include a real AudioMixer screenshot and a 2–3 minute MP4 with game audio and your own English narration. For iPhone users the brief allows a phone recording in place of an APK. A Safari demonstration may need your instructor's acceptance if a native app is expected. Recording guide: [VIDEO_EN](Docs/Assignment12/VIDEO_EN.md). Do not submit the audition window as the ears test, or an invented video as device proof.
-
-The included decisions were recorded on 2026-11-26. They are not backdated to imply work on other days. Earlier assignment docs remain in Docs as history; Assignment12 documents govern this submission.
-
-## Technical references
-
-- [Unity: SetFloat](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Audio.AudioMixer.SetFloat.html): Start-or-later calls and exposed parameter behaviour.
-- [Unity: Audio in Web](https://docs.unity3d.com/6000.0/Documentation/Manual/webgl-audio.html): browser audio restrictions and mixer gain support.
-- [Unity: AudioMixerSnapshot](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Audio.AudioMixerSnapshot.html).
-- Mixer serialization layout was checked against Unity Technologies' [NativeAudioPlugins](https://github.com/Unity-Technologies/NativeAudioPlugins) sample mixer type information. No sample audio or source implementation was copied into this project.

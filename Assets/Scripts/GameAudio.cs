@@ -22,8 +22,18 @@ public static class GameAudio
         foreach (Collectible coin in Object.FindObjectsByType<Collectible>(FindObjectsSortMode.None))
             if (coin.pickupSound == null) coin.pickupSound = Clip("coin");
         Camera camera = Camera.main;
-        if (camera != null && Object.FindFirstObjectByType<AudioListener>() == null)
-            camera.gameObject.AddComponent<AudioListener>();
+        if (camera != null)
+        {
+            bool listening=false;
+            foreach(AudioListener listener in Object.FindObjectsByType<AudioListener>(FindObjectsSortMode.None))
+                if(listener.isActiveAndEnabled){listening=true;break;}
+            if(!listening)
+            {
+                AudioListener listener=camera.GetComponent<AudioListener>();
+                if(listener==null)listener=camera.gameObject.AddComponent<AudioListener>();
+                listener.enabled=true;
+            }
+        }
         SoundPass.Ensure();
     }
 }

@@ -13,6 +13,7 @@ public class HealthPickup : MonoBehaviour
         Health h = other.GetComponent<Health>();
         if (h != null) h.Heal(healAmount);
         Sfx.Play(SoundEvent.Heal);
+        JuiceSystem.Emit(JuiceEvent.Heal,transform.position);
         Destroy(gameObject);
     }
 }

@@ -12,6 +12,7 @@ public sealed class DataPickup : MonoBehaviour
         if (hp==null || hp.CurrentHp<=0 || (heart && hp.CurrentHp>=hp.maxHp)) return;
         taken=true; owner.Collect(index,heart,hp);
         Sfx.Play(heart ? SoundEvent.Heal : SoundEvent.Pickup);
+        JuiceSystem.Emit(heart?JuiceEvent.Heal:JuiceEvent.Pickup,transform.position);
         Destroy(gameObject);
     }
 }

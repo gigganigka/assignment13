@@ -49,6 +49,7 @@ public class Boss : Hazard, IDamageable
         respectHazardToggle = false;          // босс не отключается переключателем Fire
         base.Awake();
         sr = GetComponent<SpriteRenderer>();
+        JuiceFlash.Ensure(sr);
         stats=GameCatalog.Current.boss;
         maxHp=stats.maxHp; damage=stats.contactDamage; restTime=stats.restTime; telegraphTime=stats.windUp;
         fireballsPhase1=stats.fanCount; fireballsPhase2=stats.phaseTwoFanCount; spread=stats.spread;
@@ -206,6 +207,7 @@ public class Boss : Hazard, IDamageable
         hp = Mathf.Max(0,hp-damage);
         RefreshHealthLabel();
         Sfx.Play(SoundEvent.EnemyHit);
+        JuiceSystem.Impact(sr,hp<=0,true);
         if (hpBar != null) hpBar.value = hp;
         if (hp <= 0) StartCoroutine(Die());
     }

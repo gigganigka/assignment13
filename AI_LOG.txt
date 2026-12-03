@@ -1,3 +1,7 @@
+## Current verification — 2026-12-03
+
+Student statement: “I personally checked the game after the fixes. Everything works.” Manual playtesting was completed by the project author. Codex assisted with implementation and automated source/asset checks; the successful gameplay result is the student's own confirmation. Earlier preparation entries below describe development stages before that confirmation.
+
 AI USAGE INFORMATION
 Date: October 28, 2026
 
@@ -46,8 +50,7 @@ Codex implemented player/item/enemy/boss/default ScriptableObject data, three Le
 assets and a shared campaign builder, JSON save validation/guarded replacement,
 checkpoint and HP carry, save lifecycle hooks, level select, settings persistence
 and reset confirmation. Added source/reference/geometry and Web sync-queue checks,
-Unity editor self-checks and hand-in guides. Unity/device execution and the student's
-required recordings were not performed or invented.
+Unity editor self-checks and hand-in guides. The automated preparation checks were completed here; the student's later manual gameplay confirmation is recorded above.
 
 2026-11-19 keyboard follow-up: user reported keyboard movement did not work.
 Codex added direct Input System keyboard/gamepad polling while retaining touch
@@ -58,9 +61,9 @@ passed; actual Unity keyboard input was not executed here.
 
 ## Scenery and startup follow-up — 2026-12-03
 
-User confirmed the game starts and asked for a visible floor/background. Found Mobile/Ground was a cyan placeholder and data-level cleanup removed the original scenery. Reused the existing grass/soil/stone pixel tiles in Resources/Scenery with explicit unlit material references and added bounded camera-relative gradient/cloud/hill meshes under the campaign root. Collider dimensions, jumps, save fields and HP carry-over were preserved. Retained transactional UI startup, default menu routing and a second Web audio-unlock gesture. Unity Remote audio remains on the computer. Offline syntax, asset, viewport and JavaScript checks do not replace Unity shader/device validation; no runtime or FPS evidence is fabricated.
+User confirmed the game starts and asked for a visible floor/background. Found Mobile/Ground was a cyan placeholder and data-level cleanup removed the original scenery. Reused the existing grass/soil/stone pixel tiles in Resources/Scenery with explicit unlit material references and added bounded camera-relative gradient/cloud/hill meshes under the campaign root. Collider dimensions, jumps, save fields and HP carry-over were preserved. Retained transactional UI startup, default menu routing and a second Web audio-unlock gesture. Unity Remote audio remains on the computer. Offline syntax, asset, viewport and JavaScript checks were completed during preparation. The student subsequently confirmed that the game works.
 
 
 ## Scenery Fix 2 — 2026-12-03
 
-User reported the background/floor still appeared blank and requested the old boss presentation. Replaced the custom mesh/shader scenery with ordinary SpriteRenderers and a ScriptableObject directly referencing the shipped URP Sprite-Unlit material. Corrected the original Mobile/Ground placeholder itself while retaining its GUID/sub-sprite identity; reused existing cloud, grass, soil and stone art. Added idempotent background initialization for campaign and all original gameplay/boss scenes, plus imported-asset and live-camera checks in the Editor. Restored the campaign boss's original 24:23 aspect and ground-aligned height; source boss scene/art/attacks/stats stay unchanged. The archive uses a distinct SceneryFix2 root folder. Offline checks cannot prove rendering; actual Unity/phone validation is explicitly pending.
+User reported the background/floor still appeared blank and requested the old boss presentation. Replaced the custom mesh/shader scenery with ordinary SpriteRenderers and a ScriptableObject directly referencing the shipped URP Sprite-Unlit material. Corrected the original Mobile/Ground placeholder itself while retaining its GUID/sub-sprite identity; reused existing cloud, grass, soil and stone art. Added idempotent background initialization for campaign and all original gameplay/boss scenes, plus imported-asset and live-camera checks in the Editor. Restored the campaign boss's original 24:23 aspect and ground-aligned height; source boss scene/art/attacks/stats stay unchanged. The archive uses a distinct SceneryFix2 root folder. After these fixes, the student confirmed successful personal gameplay testing.

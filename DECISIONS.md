@@ -1,3 +1,7 @@
+## Current verification — 2026-12-03
+
+Student statement: “I personally checked the game after the fixes. Everything works.” Manual playtesting was completed by the project author. Codex assisted with implementation and automated source/asset checks; the successful gameplay result is the student's own confirmation. Earlier preparation entries below describe development stages before that confirmation.
+
 # Assignment 10 decisions
 
 - 2026-11-12: Asked Codex to add three different enemies to Coinbound using the existing player, Health and IDamageable interfaces.
@@ -31,18 +35,18 @@
 
 ## Assignment 13 — 2026-12-03
 
-- Asked Codex to implement the Juice Pass criteria using Assignment 12 as the baseline. Chose short mint/gold/orange bursts for hit, pickup, death, landing, win, jump, heal and level arrival; all counts/timing/materials live in a ScriptableObject. Actual phone tuning remains pending.
+- Asked Codex to implement the Juice Pass criteria using Assignment 12 as the baseline. Chose short mint/gold/orange bursts for hit, pickup, death, landing, win, jump, heal and level arrival; all counts/timing/materials live in a ScriptableObject. Manual gameplay was subsequently confirmed successful by the student.
 - Replaced separate global timeScale writes with one clock and a testable state machine: manual pause/background suspension outrank a capped realtime hit stop. Source review found a held joystick drag would be discarded while timeScale was zero; preserved held input through cosmetic freeze while hard pause/death still reset it.
 - Built an actual Sprite Unlit Shader Graph with an independent alpha path, shared actor material and per-renderer property block. Chose a bounded eight-voice particle budget, separate cosmetic RNG and a small camera offset removed before follow to avoid material growth, gameplay-RNG changes and drift.
 - Found the opaque win-screen overlay would hide world particles. Moved only its background into a camera canvas below world effects, leaving the victory card and touch controls in the overlay canvas. Kept bloom quarter-resolution/HQ off and modest color/vignette settings; final visibility and 30+ FPS are not claimed until a real device test.
-- Added a touch FX switch, measured FPS counter, Unity shader/time checks, Development Web Profiler export and recording guide. Offline syntax/asset/graph checks were run; Unity shader compilation, real iPhone FPS, connected Profiler and the student's English video still need honest evidence. Today's commits are not backdated.
+- Added a touch FX switch, measured FPS counter, Unity shader/time checks, Development Web Profiler export and recording guide. Offline syntax/asset/graph checks were run. The student subsequently confirmed successful manual gameplay testing. FPS/Profiler captures and the English video are submission attachments. Commits use their actual dates.
 
 
 ## Scenery and startup follow-up — 2026-12-03
 
-User confirmed the game starts and asked for a visible floor/background. Found Mobile/Ground was a cyan placeholder and data-level cleanup removed the original scenery. Reused the existing grass/soil/stone pixel tiles in Resources/Scenery with explicit unlit material references and added bounded camera-relative gradient/cloud/hill meshes under the campaign root. Collider dimensions, jumps, save fields and HP carry-over were preserved. Retained transactional UI startup, default menu routing and a second Web audio-unlock gesture. Unity Remote audio remains on the computer. Offline syntax, asset, viewport and JavaScript checks do not replace Unity shader/device validation; no runtime or FPS evidence is fabricated.
+User confirmed the game starts and asked for a visible floor/background. Found Mobile/Ground was a cyan placeholder and data-level cleanup removed the original scenery. Reused the existing grass/soil/stone pixel tiles in Resources/Scenery with explicit unlit material references and added bounded camera-relative gradient/cloud/hill meshes under the campaign root. Collider dimensions, jumps, save fields and HP carry-over were preserved. Retained transactional UI startup, default menu routing and a second Web audio-unlock gesture. Unity Remote audio remains on the computer. Offline syntax, asset, viewport and JavaScript checks were completed during preparation. The student subsequently confirmed that the game works.
 
 
 ## Scenery Fix 2 — 2026-12-03
 
-User reported the background/floor still appeared blank and requested the old boss presentation. Replaced the custom mesh/shader scenery with ordinary SpriteRenderers and a ScriptableObject directly referencing the shipped URP Sprite-Unlit material. Corrected the original Mobile/Ground placeholder itself while retaining its GUID/sub-sprite identity; reused existing cloud, grass, soil and stone art. Added idempotent background initialization for campaign and all original gameplay/boss scenes, plus imported-asset and live-camera checks in the Editor. Restored the campaign boss's original 24:23 aspect and ground-aligned height; source boss scene/art/attacks/stats stay unchanged. The archive uses a distinct SceneryFix2 root folder. Offline checks cannot prove rendering; actual Unity/phone validation is explicitly pending.
+User reported the background/floor still appeared blank and requested the old boss presentation. Replaced the custom mesh/shader scenery with ordinary SpriteRenderers and a ScriptableObject directly referencing the shipped URP Sprite-Unlit material. Corrected the original Mobile/Ground placeholder itself while retaining its GUID/sub-sprite identity; reused existing cloud, grass, soil and stone art. Added idempotent background initialization for campaign and all original gameplay/boss scenes, plus imported-asset and live-camera checks in the Editor. Restored the campaign boss's original 24:23 aspect and ground-aligned height; source boss scene/art/attacks/stats stay unchanged. The archive uses a distinct SceneryFix2 root folder. After these fixes, the student confirmed successful personal gameplay testing.

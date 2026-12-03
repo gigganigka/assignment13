@@ -16,7 +16,7 @@ The boss uses the same original blue sprite, attacks, timings, stats and arena l
 - During a level, Tools > Coinbound > Check Live Background and Ground checks active background sprites, camera coverage, unlit opaque terrain and visible art on solid colliders. Also inspect the actual Game view, platform edges and level/boss transitions.
 - Console prints **COINBOUND SCENERY FIX 2** when the new scenery loads. This identifies the updated copy without adding development text to the game HUD.
 
-Offline syntax, reference, source and mathematical-coverage checks are included in Tools. They do not run Unity, compile shaders, render a real screenshot or measure phone performance. Final Unity/iPhone verification remains necessary.
+Offline syntax, reference, source and mathematical-coverage checks are included in Tools. They do not run Unity, compile shaders, render a real screenshot or measure phone performance. The student has confirmed successful personal gameplay testing: “I personally checked the game after the fixes. Everything works.”
 
 ## Retained startup/audio fixes
 

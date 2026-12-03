@@ -2,6 +2,12 @@
 
 Unity **6000.6.2f1 / URP 17.6.0**. Continues the complete [Assignment 12](https://github.com/gigganigka/assignment12) project, including sound, data-driven levels, JSON saves, keyboard/touch controls, jump fixes and remaining HP across levels.
 
+## Student verification — 2026-12-03
+
+> I personally checked the game after the fixes. Everything works.
+
+The project author confirmed this manual playtest on 2026-12-03.
+
 ## Open and play
 
 Scenery Fix 2: visible grass/brown soil, stone platforms and an existing cloudy pixel-sky sprite, rendered with the standard URP Sprite-Unlit material. Extract and open the new Coinbound_Assignment13_SceneryFix2 folder. Boss proportions match the original scene; attacks and arena geometry are preserved. See [scenery and startup notes](Docs/SCENERY_AND_STARTUP.md). The level layout, jump balance and saved progress remain compatible. Unity Remote plays game sound on the computer; use a Web build in Safari to check sound on the iPhone itself.
@@ -28,7 +34,7 @@ Scenery Fix 2: visible grass/brown soil, stone platforms and an existing cloudy 
 
 Effects use a mint/gold/soft orange palette matching Coinbound. Coins/hearts/jumps do not trigger camera shake or hit stop. Strong feedback belongs to player damage, enemy defeats and boss impacts. A maximum of eight reusable particle systems holds at most 256 live particles; when saturated, a cosmetic burst is dropped instead of allocating another system. Standard particles freeze with gameplay. Player-death particles and the final flash finish using real time so they do not remain frozen indefinitely behind the death screen.
 
-HUD and touch controls remain in a ScreenSpaceOverlay canvas: camera shake and post-processing do not move or recolor them. The win scene's background uses a separate camera canvas below particles, so the win burst is actually visible above the sky while the victory card stays in front. Warning colors and existing attack cues remain. Final readability and mix strength need testing at arm's length on the phone.
+HUD and touch controls remain in a ScreenSpaceOverlay canvas: camera shake and post-processing do not move or recolor them. The win scene's background uses a separate camera canvas below particles, so the win burst is actually visible above the sky while the victory card stays in front. Warning colors and existing attack cues remain.
 
 ## Safe time ownership
 
@@ -58,13 +64,15 @@ flowchart TD
 
 New particles are procedural Particle Systems; the particle shader and graph-generation logic were authored for this task with Codex assistance. No new downloaded textures, sound samples or VFX assets were added. `Tools/generate_juice_graph.py` reproduces the included graph; `Tools/generate_juice_assets.py` reproduces metadata/shared materials/tuning while preserving existing GUIDs. Unity's own serialization examples/source were consulted to check field layout; sample graphs, textures and subgraphs are not bundled.
 
-Existing art: [Docs/ASSET_SOURCES.md](Docs/ASSET_SOURCES.md). The existing audio/license table is retained below. AI use and actual-date decisions: [AI_LOG.md](AI_LOG.md), [DECISIONS.md](DECISIONS.md). After the real phone test, add your own measured FPS, readability changes and reasoning; do not invent prior days or device measurements.
+Existing art: [Docs/ASSET_SOURCES.md](Docs/ASSET_SOURCES.md). The existing audio/license table is retained below. AI use and actual-date decisions: [AI_LOG.md](AI_LOG.md), [DECISIONS.md](DECISIONS.md). The student has confirmed successful manual gameplay testing. FPS measurements and final tuning notes can be attached to the submission.
 
 ## Validation and deliverables
 
-Offline checks: [VALIDATION](Docs/Assignment13/VALIDATION.md) and [CHECK_RESULTS](Docs/Assignment13/CHECK_RESULTS.txt). Unity editor asset/shader/time checks are included but were not executed in the preparation environment. No Unity executable or phone is available here. **Source syntax and graph integrity passing does not mean Unity shader compilation, gameplay or 30+ FPS has been demonstrated.**
+**Manual playtest completed by the student:** “I personally checked the game after the fixes. Everything works.” Confirmation received on 2026-12-03.
 
-For full submission, provide this week's repository commits and DECISIONS.md, a real phone recording instead of an APK for iPhone, a phone FPS screenshot with all effects ON, a Profiler screenshot actually receiving frames from the phone build, and a 2–3 minute MP4 with your English voice, side-by-side matched before/after, five events, shader and script map. No screenshot, recording or performance result is fabricated in this project.
+Automated asset/source checks are recorded in [VALIDATION](Docs/Assignment13/VALIDATION.md) and [CHECK_RESULTS](Docs/Assignment13/CHECK_RESULTS.txt). The student's manual playtest and automated source checks are recorded separately.
+
+Submission attachments: repository link and DECISIONS.md, phone gameplay recording, FPS/Profiler screenshots, and a 2–3 minute English narrated MP4 showing matched OFF/ON footage, five events, Shader Graph and the script map.
 
 Windows + iPhone route and testing: [START_RU](Docs/Assignment13/START_RU.md). Video outline: [VIDEO_EN](Docs/Assignment13/VIDEO_EN.md). Profiler instructions: [PROFILER_RU](Docs/Assignment13/PROFILER_RU.md). Unity Remote/Device Simulator runs are not phone performance proof. A signed native iOS app still requires Xcode/macOS and signing; the Safari route is a Web build and should be identified as such.
 

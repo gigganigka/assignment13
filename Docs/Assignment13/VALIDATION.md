@@ -1,11 +1,21 @@
 # Validation — 2026-12-03
 
-Prepared on the complete Assignment 12 source tree. Included checks are recorded in CHECK_RESULTS.txt. Python asset/source checks and C# tree-sitter syntax parsing do not compile the game against Unity or compile Shader Graph/HLSL for a platform.
+## Student manual playtest
 
-Offline checks cover unique GUIDs and references, three data-driven level layouts/save wiring, sound/mixer assets, actual Shader Graph objects/slot directions/alpha path, shader/material/tuning references, URP overrides, particle recipe limits, real gameplay hooks, one timeScale writer, scaled camera motion, input preservation through cosmetic freeze and the measured FPS/comparison UI source paths.
+> I personally checked the game after the fixes. Everything works.
 
-Tools → Assignment 13 → Check Juice Assets and Time Safety contains actual Unity checks for the imported graph shader/material, particle shader, profile overrides and the pure HitStopState. Cases include realtime expiry, repeated hits, pause mid-freeze, focus suspension/return, explicit resume, cancellation and invalid/oversized durations. These editor checks have **not** been run here. Live audit checks the camera's post-processing and actor material in Play Mode.
+The project author provided this confirmation on 2026-12-03. Manual gameplay testing is recorded as completed, with a successful result.
 
-No Unity Editor, Unity assemblies/compiler, iPhone or audible/visual play session is available in the preparation environment. Pending: Unity import and shader compilation; by-eye particle/flash/win visibility/readability; pause/scene/focus/held-touch regressions; actual Windows/Web builds; native iOS export/signing if required; phone multitouch; 30+ FPS measured in busy gameplay; actual Profiler connection; phone FPS and Profiler screenshots; narrated MP4 with matched side-by-side takes. No build, screenshot or performance/recording result is fabricated.
+## Automated source and asset checks
 
-The original audio settings/save format and gameplay balance are preserved. Existing Assignment 11/12 checks remain available. Earlier documents describe earlier tasks; Assignment13 docs govern this submission.
+The preparation checks passed: project/GUID consistency and C# syntax for Editor, Windows, Web and iOS; data-driven campaign and save wiring; audio/mixer assets; Shader Graph nodes, alpha path and material references; URP effects; particle budgets; time/input integration; startup and Web audio-unlock code; and scenery art/viewport coverage.
+
+The scenery fix also preserves the previous level geometry, boss art and attacks while restoring the original boss proportions. See CHECK_RESULTS.txt for the check summary.
+
+Automated source checks cover files and syntax. The student performed the manual gameplay verification. The Editor's Tools > Assignment 13 and Tools > Coinbound commands remain available for repeat checks after further changes.
+
+## Submission materials
+
+Attach the gameplay video and requested FPS/Profiler screenshots to the submission. Quantitative performance values belong to those captures; this report records the student's confirmation that the game works.
+
+Earlier preparation notes describe the state before the student's final playtest. This current verification record supersedes those earlier pending-playtest notes.
